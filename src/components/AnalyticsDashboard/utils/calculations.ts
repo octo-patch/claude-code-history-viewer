@@ -27,7 +27,7 @@ export const formatNumber = (num: number): string => {
 interface ModelPricing {
   input: number;
   output: number;
-  cacheWrite: number;
+  cacheWrite: number | null;
   cacheRead: number;
 }
 
@@ -63,6 +63,9 @@ const MODEL_PRICING: Record<string, ModelPricing> = {
   // Google models (OpenCode)
   'gemini-2.5-pro': { input: 1.25, output: 10, cacheWrite: 0, cacheRead: 0 },
   'gemini-2.5-flash': { input: 0.15, output: 0.60, cacheWrite: 0, cacheRead: 0 },
+  // MiniMax models
+  'minimax-m3': { input: 0.6, output: 2.4, cacheWrite: null, cacheRead: 0.12 },
+  'minimax-m2.7': { input: 0.3, output: 1.2, cacheWrite: 0.375, cacheRead: 0.06 },
 };
 
 const DEFAULT_PRICING: ModelPricing = { input: 3, output: 15, cacheWrite: 3.75, cacheRead: 0.30 };
@@ -97,7 +100,7 @@ export const calculateModelPrice = (
 
   const inputCost = (inputTokens / 1000000) * modelPricing.input;
   const outputCost = (outputTokens / 1000000) * modelPricing.output;
-  const cacheWriteCost = (cacheCreationTokens / 1000000) * modelPricing.cacheWrite;
+  const cacheWriteCost = (cacheCreationTokens / 1000000) * (modelPricing.cacheWrite ?? 0);
   const cacheReadCost = (cacheReadTokens / 1000000) * modelPricing.cacheRead;
 
   return inputCost + outputCost + cacheWriteCost + cacheReadCost;
